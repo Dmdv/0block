@@ -1,0 +1,110 @@
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  name: ""
+
+block:
+  blockCount: 1
+  replicaCount: 1
+  namespace: grpc
+  host: grpc.0chain.net
+
+  blockSettingsConfigmap:
+    logging:
+      level: "info"
+      console: "true"
+    serverChain:
+      id: "0afc093ffb509f059c55478bc1a60351cef7b4e9c008a53a6cc8241ca8617dfe"                  #Input this field
+      signatureScheme: "bls0chain"
+    port: "9091"
+    mongo:
+      url: mongodb://mongo-0.mongo.${cluster}:27017 # Input this field
+      dbName: block-recorder
+      poolSize: 2
+    dnsUrl: http://grpc.0chain.net/dns    #Input this field
+    worker:
+      roundFetchDelay: 250
+      roundFetchRetires: 100
+
+  blockImage:
+    repository: 0chaindev/0block
+    pullPolicy: Always
+    tag: latest
+
+  imagePullSecrets: 
+    - name: regcred
+
+  nameOverride: ""
+
+  fullnameOverride: ""
+
+  podAnnotations: {}
+
+  podSecurityContext: {}
+    # fsGroup: 2000
+
+  securityContext: {}
+    # capabilities:
+    #   drop:
+    #   - ALL
+    # readOnlyRootFilesystem: true
+    # runAsNonRoot: true
+    # runAsUser: 1000
+
+  blockEnv:
+    DOCKER: "true"
+
+  blockResources:
+    requests:
+      cpu: "50m"
+      memory: "50Mi"
+    limits:
+      cpu: "100m"
+      memory: "100Mi"
+
+  blockService:
+    name: "0block"
+    type: NodePort
+    port: 80
+    targetPort: 9091
+
+  mongoJobImage:
+    repository: mongo
+
+  # nodeSelector: {}
+
+  # tolerations: []
+
+  # affinity: {}
+
+  persistence:
+    enabled: false
+
+    ## A manually managed Persistent Volume and Claim
+    ## Requires persistence.enabled: true
+    ## If defined, PVC must be created manually before volume will be bound
+    # existingClaim:
+
+    ## rabbitmq data Persistent Volume Storage Class
+    ## If defined, storageClassName: <storageClass>
+    ## If set to "-", storageClassName: "", which disables dynamic provisioning
+    ## If undefined (the default) or set to null, no storageClassName spec is
+    ##   set, choosing the default provisioner.  (gp2 on AWS, standard on
+    ##   GKE, AWS & OpenStack)
+    
+    ######### PV HostPath ###########
+    pvHostPath: "/mnt/kubernetes/"
+    
+    ####### PV #######
+    storageClassLogPv: 0block-log-pv
+    accessModeLogPv: ReadWriteOnce
+    sizeLogPv: 3Gi
+
+    ####### PVC #######
+    storageClassLogPvc: 0block-log-pv
+    accessModeLogPvc: ReadWriteOnce
+    sizeLogPvc: 3Gi

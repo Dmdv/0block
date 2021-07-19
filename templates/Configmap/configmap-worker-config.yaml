@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  labels:
+    {{- include "0helm-0block.labels" $ | nindent 4 }}-block-settings
+  creationTimestamp: null
+  name: block-settings
+data:
+  0block.yaml: |-
+    version: 1.0
+
+    logging:
+      level: {{ $.Values.block.blockSettingsConfigmap.logging.level }}
+      console: {{ $.Values.block.blockSettingsConfigmap.logging.console }} # printing log to console is only supported in development mode
+
+    server_chain:
+      id: {{ $.Values.block.blockSettingsConfigmap.serverChain.id }}
+      signature_scheme: {{ $.Values.block.blockSettingsConfigmap.serverChain.signatureScheme }}
+
+    port: {{ $.Values.block.blockSettingsConfigmap.port }}
+
+    mongo:
+      url: {{ $.Values.block.blockSettingsConfigmap.mongo.url }}
+      db_name: {{ $.Values.block.blockSettingsConfigmap.mongo.dbName }}
+      pool_size: {{ $.Values.block.blockSettingsConfigmap.mongo.poolSize }}
+
+    dns_url: ${{ $.Values.block.blockSettingsConfigmap.dnsUrl }}
+
+    worker:
+      round_fetch_delay: {{ $.Values.block.blockSettingsConfigmap.worker.roundFetchDelay }} # in milliseconds
+      round_fetch_retires: {{ $.Values.block.blockSettingsConfigmap.worker.roundFetchRetires }} # Retries to fetch a round (if failed)

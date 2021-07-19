@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: 0block-log-pv
+  labels:
+    {{- include "0helm-0block.labels" $ | nindent 4 }}-0block-log-pv
+spec:
+  storageClassName: {{ $.Values.block.persistence.storageClassLogPv }}
+  # claimRef:
+  #   name: sm-config-pvc
+  capacity:
+    storage: {{ $.Values.block.persistence.sizeLogPv }}
+  accessModes:
+    - {{ $.Values.block.persistence.accessModeLogPv }}
+  hostPath:
+    path: "{{ $.Values.block.persistence.pvHostPath }}{{ $.Values.block.persistence.storageClassLogPv }}"

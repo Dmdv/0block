@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    {{- include "0helm-0block.labels" $ | nindent 6 }}-0block
+  name: {{ include "0helm-0block.fullname" $ | nindent 4 }}-0block
+spec:
+  ports:
+  - name: {{ $.Values.block.blockService.name }}
+    port: {{ $.Values.block.blockService.port }}
+    targetPort: {{ $.Values.block.blockService.targetPort }}
+  type: {{ $.Values.block.blockService.type }}
+  selector:
+    {{- include "0helm-0block.selectorLabels" $ | nindent 6 }}-0block

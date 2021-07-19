@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+  labels:
+    {{- include "0helm-0block.labels" $ | nindent 4 }}-0block
+  name: {{ include "0helm-0block.fullname" $ | nindent 4 }}-0block
+spec:
+  replicas: {{ $.Values.block.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "0helm-0block.selectorLabels" $ | nindent 6 }}-0block
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        {{- include "0helm-0block.labels" $ | nindent 8 }}-0block
+    spec:
+      containers:
+        - image: {{ $.Values.block.blockImage.repository }}:{{ $.Values.block.blockImage.tag }}
+          imagePullPolicy: {{ $.Values.block.blockImage.pullPolicy }}
+          name: {{ $.Release.Name }}-0block
+          env:
+            {{- range $key, $value := $.Values.block.blockEnv }}
+              - name: {{ $key }}
+                value: {{ $value | quote }}
+            {{- end }}
+          ports:
+            - containerPort: {{ $.Values.block.blockService.targetPort }}
+          args:
+            - ./bin/zblock
+            - --deployment_mode
+            - "0"
+            - --keys_file
+            - /0block/config/blockworker_keys.txt
+          resources:
+            {{- toYaml $.Values.block.blockResources | nindent 12 }}
+          volumeMounts:
+            - mountPath: /0block/config/magicBlock.json
+              name: magicblock-pvc
+              subPath: magicBlock.json
+            - mountPath: /0block/config/nodes.yaml
+              name: nodes-yaml-pvc
+              subPath: nodes.yaml
+            - mountPath: /0block/config/0block.yaml
+              name: block-settings
+              subPath: 0block.yaml
+            - mountPath: /0block/config/blockworker_keys.txt
+              name: worker-config-pvc
+              subPath: blockworker_keys.txt
+            - mountPath: /0block/log
+              name: 0block-log-pvc
+      {{- with $.Values.block.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      restartPolicy: Always
+      volumes:
+        - name: block-settings
+          configMap:
+            name: block-settings
+            defaultMode: 0755
+        - name: 0block-log-pvc
+          persistentVolumeClaim:
+            claimName: 0block-log-pvc
+        - name: worker-config-pvc 
+          configMap:
+            name: block-keys
+            defaultMode: 0755
+        - name: nodes-yaml-pvc
+          configMap:
+            name: nodes
+            defaultMode: 0755
+        - name: magicblock-pvc
+          configMap:
+            name: magicblock
+            defaultMode: 0755

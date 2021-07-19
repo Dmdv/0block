@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: 0block-log-pvc
+  labels:
+     {{- include "0helm-0block.labels" $ | nindent 4 }}-0block-log-pvc
+spec:
+  accessModes:
+    - {{ $.Values.block.persistence.accessModeLogPvc }}
+  resources:
+    requests:
+      storage: {{ $.Values.block.persistence.sizeLogPvc }}
+  storageClassName: {{ $.Values.block.persistence.storageClassLogPvc }}
